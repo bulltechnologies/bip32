@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- Pin the shared Native Crypto backend to `c93e74611be77bccdce8610b3acfed00d9c1e423`,
+  whose new iOS NativeKeyEnclave keys survive the passcode being turned
+  off ("when unlocked" instead of "when passcode set"). Derivation, signing,
+  serialized keys, buffer ownership and the public API remain unchanged.
 - Pin the shared Native Crypto backend to `b5379db81dd60fc5efcf38393cd2d96e0afb90c4`,
   which keeps an existing device-unlocked NativeKeyEnclave key usable after the
   user removes the lock screen. Derivation, signing, serialized keys, buffer
