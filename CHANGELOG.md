@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- Pin the shared Native Crypto backend to `132203de313be8c00db17d651d216906d5a92993`,
+  which stops a late Android screen-off notice from blocking fresh
+  NativeKeyEnclave creation. Its changes are Android plugin code and
+  documentation only. Derivation, signing, serialized keys, buffer ownership
+  and the public API remain unchanged.
 - Pin the shared Native Crypto backend to `c93e74611be77bccdce8610b3acfed00d9c1e423`,
   whose new iOS NativeKeyEnclave keys survive the passcode being turned
   off ("when unlocked" instead of "when passcode set"). Derivation, signing,

@@ -14,7 +14,7 @@ dependencies:
   native_crypto:
     git:
       url: https://github.com/bulltechnologies/native_crypto.git
-      ref: c93e74611be77bccdce8610b3acfed00d9c1e423
+      ref: 132203de313be8c00db17d651d216906d5a92993
   native_sig:
     git:
       url: https://github.com/bulltechnologies/native_sig.git
