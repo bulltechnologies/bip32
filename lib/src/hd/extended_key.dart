@@ -13,6 +13,8 @@ import '../crypto/hash.dart';
 import '../wif/wif.dart' as wif;
 import 'path.dart';
 
+final _masterHmacKey = utf8.encode(bitcoinSeedHmacKey).asUnmodifiableView();
+
 /// Hierarchical deterministic extended key ([BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki)).
 ///
 /// Each node holds a secp256k1 key pair (or public-only when [isNeutered]) plus a
@@ -331,7 +333,7 @@ class BIP32 {
         zeroize(pub);
         zeroize(cc);
         pub = step.publicKey;
-        cc = step.chainCode;
+        cc = step.chainCode!;
       }
       return Uint8List.fromList(pub);
     } finally {
@@ -395,7 +397,10 @@ class BIP32 {
     }
     final payload = base58check.decode(string);
     try {
-      return BIP32.fromSerializedBytes(payload, network);
+      if (payload.length != extendedKeyByteLength) {
+        throw ArgumentError('Invalid buffer length');
+      }
+      return _deserialize(payload, network ?? Networks.bitcoin);
     } finally {
       zeroize(payload);
     }
@@ -423,7 +428,7 @@ class BIP32 {
     }
     final payload = base58check.verifyAndStripChecksum(frameBytes);
     try {
-      return BIP32.fromSerializedBytes(payload, network);
+      return _deserialize(payload, network ?? Networks.bitcoin);
     } finally {
       zeroize(payload);
     }
@@ -486,10 +491,7 @@ class BIP32 {
       throw ArgumentError('Seed should be at most 512 bits');
     }
     final nw = network ?? Networks.bitcoin;
-    final i = hmacSha512(
-      Uint8List.fromList(utf8.encode(bitcoinSeedHmacKey)),
-      seedBytes,
-    );
+    final i = hmacSha512(_masterHmacKey, seedBytes);
     try {
       final il = Uint8List.sublistView(i, 0, 32);
       final ir = Uint8List.sublistView(i, 32);
@@ -625,17 +627,13 @@ class BIP32 {
         chainCode,
         childIndex,
         privateKey: _privateKey,
+        includeChainCode: false,
       );
       if (step == null) {
         childIndex = _nextPublicChildIndexOrThrow(childIndex);
         continue;
       }
-      try {
-        return Uint8List.fromList(step.publicKey);
-      } finally {
-        zeroize(step.publicKey);
-        zeroize(step.chainCode);
-      }
+      return step.publicKey;
     }
   }
 
@@ -644,6 +642,7 @@ class BIP32 {
     Uint8List parentChainCode,
     int childIndex, {
     SecureBuffer? privateKey,
+    bool includeChainCode = true,
   }) {
     final hardened = isHardenedIndex(childIndex);
     if (hardened && privateKey == null) {
@@ -680,7 +679,7 @@ class BIP32 {
           }
           return _CkdPubResult(
             publicKey: childPublicKey,
-            chainCode: _chainCodeFromMac(mac),
+            chainCode: includeChainCode ? _chainCodeFromMac(mac) : null,
           );
         } finally {
           zeroize(ki);
@@ -693,7 +692,7 @@ class BIP32 {
       }
       return _CkdPubResult(
         publicKey: childPublicKey,
-        chainCode: _chainCodeFromMac(mac),
+        chainCode: includeChainCode ? _chainCodeFromMac(mac) : null,
       );
     } finally {
       zeroize(data);
@@ -793,5 +792,5 @@ class _CkdPubResult {
   _CkdPubResult({required this.publicKey, required this.chainCode});
 
   final Uint8List publicKey;
-  final Uint8List chainCode;
+  final Uint8List? chainCode;
 }

@@ -57,7 +57,7 @@ void validateHardenedChildIndex(int index) {
 DerivationPath? tryParseDerivationPath(String path) {
   if (!isValidDerivationPath(path)) return null;
   try {
-    return parseDerivationPath(path);
+    return _parseValidSyntax(path);
   } on ArgumentError {
     return null;
   } on FormatException {
@@ -75,28 +75,30 @@ DerivationPath parseDerivationPath(String path) {
   if (!isValidDerivationPath(path)) {
     throw ArgumentError('Expected BIP32 Path');
   }
+  return _parseValidSyntax(path);
+}
 
+DerivationPath _parseValidSyntax(String path) {
   final isAbsolute = path == 'm' || path.startsWith('m/');
   if (path.isEmpty || path == 'm' || path == 'm/') {
     return DerivationPath(indices: const [], isAbsolute: isAbsolute);
   }
 
-  var segments = path.split('/');
-  if (segments.first == 'm') {
-    segments = segments.sublist(1);
-  }
-  segments = segments.where((segment) => segment.isNotEmpty).toList();
-
-  final indices = segments.map((segment) {
+  final segments = path.split('/');
+  final indices = <int>[];
+  for (var i = segments.first == 'm' ? 1 : 0; i < segments.length; i++) {
+    final segment = segments[i];
+    if (segment.isEmpty) continue;
     final hardened = segment.endsWith("'");
     final raw = hardened ? segment.substring(0, segment.length - 1) : segment;
     final index = int.parse(raw);
     if (hardened) {
-      return toHardenedIndex(index);
+      indices.add(toHardenedIndex(index));
+    } else {
+      validateChildIndex(index);
+      indices.add(index);
     }
-    validateChildIndex(index);
-    return index;
-  }).toList();
+  }
 
   return DerivationPath(indices: indices, isAbsolute: isAbsolute);
 }

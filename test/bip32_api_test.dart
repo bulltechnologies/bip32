@@ -74,6 +74,25 @@ void main() {
     );
   });
 
+  test('terminal public-key derivation returns an independent buffer', () {
+    final master = BIP32.fromSeed(Uint8List(16));
+    final account = master.neutered();
+    addTearDown(account.dispose);
+    addTearDown(master.dispose);
+
+    for (final (parent, index) in [
+      (account, hardenedIndexFlag - 1),
+      (master, hardenedIndexFlag),
+    ]) {
+      final full = parent.derive(index);
+      addTearDown(full.dispose);
+      final derived = parent.derivePublicKey(index);
+      expect(derived, full.publicKey);
+      derived.fillRange(0, derived.length, 0);
+      expect(parent.derivePublicKey(index), full.publicKey);
+    }
+  });
+
   test('derivePublicKeyPath rejects hardened components on neutered nodes', () {
     final master = BIP32.fromSeed(
       Uint8List.fromList(List<int>.generate(16, (i) => i)),
@@ -112,6 +131,21 @@ void main() {
     expect(tryParseDerivationPath("m/0'/1")?.indices, [0x80000000, 1]);
     expect(tryParseDerivationPath('not-a-path'), isNull);
     expect(tryParseDerivationPath('m/${uint32Max + 1}'), isNull);
+  });
+
+  test('path readers preserve trailing slash and index error behavior', () {
+    final absolute = tryParseDerivationPath("m/0'/4294967295/")!;
+    expect(absolute.isAbsolute, isTrue);
+    expect(absolute.indices, [hardenedIndexFlag, uint32Max]);
+    absolute.indices.add(1);
+    expect(absolute.indices.last, 1);
+
+    expect(tryParseDerivationPath('1/'), isNull);
+    expect(() => parseDerivationPath('m/4294967296'), throwsArgumentError);
+    expect(
+      () => parseDerivationPath('m/9223372036854775808'),
+      throwsFormatException,
+    );
   });
 
   test('path helpers', () {
