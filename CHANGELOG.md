@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- Pin native_sig to `b2a3cbc6dc76d4f73c63f6612cac195899ab01fb` (0.2.0), so the
+  custody dependency graph shares one native_sig revision with WalletCore and
+  the app. It adds ML-KEM-768 key encapsulation, which bip32 does not use, and
+  copies signing and public-key outputs once instead of twice. Its existing
+  signing operations, validation, C ABI and secret handling are unchanged.
 - Pin the shared Native Crypto backend to `132203de313be8c00db17d651d216906d5a92993`,
   which stops a late Android screen-off notice from blocking fresh
   NativeKeyEnclave creation. Its changes are Android plugin code and
