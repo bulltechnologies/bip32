@@ -14,11 +14,11 @@ dependencies:
   native_crypto:
     git:
       url: https://github.com/bulltechnologies/native_crypto.git
-      ref: 6cd180c176155aae02740073fac29a1371a69e92
+      ref: 06d5e71c754d7217ebbc06ffe07249a49c586461
   native_sig:
     git:
       url: https://github.com/bulltechnologies/native_sig.git
-      ref: 0fd05406259fc0ae3d17407a0af1e10cb068e9e3
+      ref: 61368915eeb3ba10dc988ee3c636ed47acbf0eec
 
 dev_dependencies:
   flutter_test:
