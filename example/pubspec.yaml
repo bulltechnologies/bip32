@@ -18,7 +18,7 @@ dependencies:
   native_sig:
     git:
       url: https://github.com/bulltechnologies/native_sig.git
-      ref: 61368915eeb3ba10dc988ee3c636ed47acbf0eec
+      ref: 4f41787b75e64a8f5cef8d424547d356526e96fc
 
 dev_dependencies:
   flutter_test:
